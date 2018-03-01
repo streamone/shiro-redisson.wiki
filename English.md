@@ -17,15 +17,39 @@ RedissonShiroCacheManager cacheManager = new RedissonShiroCacheManager();
 cacheManager.setRedisson(redisson);
 cacheManager.setConfigLocation("classpath:cache-config.json");
 cacheManager.init();
-
-DefaultSecurityManager securityManager = new DefaultSecurityManager();
-SecurityUtils.setSecurityManager(securityManager);
-securityManager.setCacheManager(cacheManager);
+...
 ```
 
 
 ## spring xml
+Reference Document: [https://github.com/redisson/redisson/wiki/14.-Integration-with-frameworks#141-spring-framework](https://github.com/redisson/redisson/wiki/14.-Integration-with-frameworks#141-spring-framework)
 
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:redisson="http://redisson.org/schema/redisson"
+       xsi:schemaLocation="
+       http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/context
+       http://www.springframework.org/schema/context/spring-context.xsd
+       http://redisson.org/schema/redisson
+       http://redisson.org/schema/redisson/redisson.xsd
+">
+    <redisson:client id="redisson">
+        <redisson:single-server address="redis://127.0.0.1:6379" />
+    </redisson:client>
+
+    <bean name="cacheManager" class="com.github.streamone.shiro.cache.RedissonShiroCacheManager">
+        <property name="redisson" ref="redisson" />
+        <property name="configLocation" value="classpath:/cache-config.json" />
+    </bean>
+
+    <bean id="lifecycleBeanPostProcessor" class="org.apache.shiro.spring.LifecycleBeanPostProcessor"/>
+    ...
+</beans>
+```
 
 
 # Shiro Session
