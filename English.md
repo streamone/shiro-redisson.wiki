@@ -43,7 +43,7 @@ Reference Document: [https://github.com/redisson/redisson/wiki/14.-Integration-w
 
     <bean name="cacheManager" class="com.github.streamone.shiro.cache.RedissonShiroCacheManager">
         <property name="redisson" ref="redisson" />
-        <property name="configLocation" value="classpath:/cache-config.json" />
+        <property name="configLocation" value="classpath:cache-config.json" />
     </bean>
 
     <bean id="lifecycleBeanPostProcessor" class="org.apache.shiro.spring.LifecycleBeanPostProcessor"/>
