@@ -1,5 +1,6 @@
-If you don't know anything about Redisson. We suggest you taking some minutes to know how to use it.
-[https://github.com/redisson/redisson](https://github.com/redisson/redisson)
+If you don't know anything about Redisson. We suggest you taking some minutes to know how to use it. Generally, you don't need to completely master it. Just pay attention to [configuration](https://github.com/redisson/redisson/wiki/2.-Configuration), that is sufficient for using shiro-redisson.
+
+Redisson home page: [https://github.com/redisson/redisson](https://github.com/redisson/redisson)
 
 You can configure shiro-redisson either in java code or in spring xml.
 
