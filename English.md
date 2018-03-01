@@ -5,7 +5,6 @@ Redisson home page: [https://github.com/redisson/redisson](https://github.com/re
 You can configure shiro-redisson either in java code or in spring xml.
 
 # Shiro Cache
-
 ## java code
 ```java
 // Create a RedissonClient object as a redis client
@@ -15,11 +14,11 @@ RedissonClient redisson = Redisson.create(redissonCfg);
 
 RedissonShiroCacheManager cacheManager = new RedissonShiroCacheManager();
 cacheManager.setRedisson(redisson);
+// Cache config is optional
 cacheManager.setConfigLocation("classpath:cache-config.json");
 cacheManager.init();
 ...
 ```
-
 
 ## spring xml
 Reference Document: [https://github.com/redisson/redisson/wiki/14.-Integration-with-frameworks#141-spring-framework](https://github.com/redisson/redisson/wiki/14.-Integration-with-frameworks#141-spring-framework)
@@ -43,6 +42,7 @@ Reference Document: [https://github.com/redisson/redisson/wiki/14.-Integration-w
 
     <bean name="cacheManager" class="com.github.streamone.shiro.cache.RedissonShiroCacheManager">
         <property name="redisson" ref="redisson" />
+        <!-- Cache config is optional -->
         <property name="configLocation" value="classpath:cache-config.json" />
     </bean>
 
@@ -51,6 +51,33 @@ Reference Document: [https://github.com/redisson/redisson/wiki/14.-Integration-w
 </beans>
 ```
 
+## cache config
+Cache config is optional. 
+
+Redisson provides Redis based Spring Cache implementation made according to Spring Cache specification. `org.redisson.spring.cache.CacheConfig` is a built-in Cache config as a part of it. There is no similar config in Shiro Cache specification. So, we use it here to manage lifecycle of key/value entities in cache instance exactly.
+
+Each Cache instance has three important parameters: ttl, maxIdleTime and maxSize, and stores data infinitely if they are not defined or equal to 0.
+
+Both JSON and YAML config format are supported.
+### JSON format
+```json
+{
+  "shiro-authenticationCache": { "ttl": 0, "maxIdleTime": 0, "maxSize": 10000 },
+  "shiro-authorizationCache": { "ttl": 0, "maxIdleTime": 0, "maxSize": 10000 }
+}
+```
+### YAML format
+```yaml
+---
+shiro-authenticationCache:
+  ttl: 0
+  maxIdleTime: 0
+  maxSize: 10000
+shiro-authorizationCache:
+  ttl: 0
+  maxIdleTime: 0
+  maxSize: 10000
+```
 
 # Shiro Session
 
