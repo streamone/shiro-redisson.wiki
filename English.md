@@ -79,6 +79,29 @@ shiro-authorizationCache:
   maxSize: 10000
 ```
 
+## Shiro ini
+We don't suggest using shiro ini, because it's insufficiently flexible, such as factory method is not supported. Still, you can use ini to manage authentication and authorization as you like. For example:
+```java
+DefaultSecurityManager securityManager = new DefaultSecurityManager();
+SecurityUtils.setSecurityManager(securityManager);
+
+IniRealm iniRealm = new IniRealm("classpath:shiro.ini");
+iniRealm.setCachingEnabled(true);
+iniRealm.setAuthenticationCachingEnabled(true);
+iniRealm.setAuthorizationCachingEnabled(true);
+securityManager.setRealm(iniRealm);
+
+Config redissonCfg = new Config();
+redissonCfg.useSingleServer().setAddress("redis://127.0.0.1:6379");
+RedissonClient redisson = Redisson.create(redissonCfg);
+RedissonShiroCacheManager cacheManager = new RedissonShiroCacheManager();
+cacheManager.setRedisson(redisson);
+cacheManager.setConfigLocation("classpath:cache-config.json");
+cacheManager.init();
+securityManager.setCacheManager(cacheManager);
+...
+```
+
 # Shiro Session
 
 ## java code
