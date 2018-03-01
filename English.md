@@ -80,7 +80,7 @@ shiro-authorizationCache:
 ```
 
 ## Shiro ini
-We don't suggest using shiro ini, because it's insufficiently flexible, such as factory method is not supported. Still, you can use ini to manage authentication and authorization as you like. For example:
+Shiro ini is not recommended, because it's insufficiently flexible, such as factory method is not supported. Still, you can use ini to manage authentication and authorization as you like. For example:
 ```java
 DefaultSecurityManager securityManager = new DefaultSecurityManager();
 SecurityUtils.setSecurityManager(securityManager);
@@ -108,3 +108,6 @@ securityManager.setCacheManager(cacheManager);
 
 
 ## spring xml
+
+## vs Shiro built-in implementation
+Shiro provides built-in session dao: `org.apache.shiro.session.mgt.eis.EnterpriseCacheSessionDAO`, it can be used with any Shiro Cache implementation.
