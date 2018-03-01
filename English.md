@@ -109,5 +109,5 @@ securityManager.setCacheManager(cacheManager);
 
 ## spring xml
 
-## vs Shiro built-in implementation
+## it vs Shiro built-in implementation
 Shiro provides built-in session dao: `org.apache.shiro.session.mgt.eis.EnterpriseCacheSessionDAO`, it can be used with any Shiro Cache implementation.
