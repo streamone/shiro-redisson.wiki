@@ -112,7 +112,10 @@ securityManager.setCacheManager(cacheManager);
 ## shiro-redisson vs Shiro built-in implementation
 Shiro provides built-in session dao: `org.apache.shiro.session.mgt.eis.EnterpriseCacheSessionDAO`, it implements session persistence depends on Shiro Cache. Generally, EnterpriseCacheSessionDAO is used with `org.apache.shiro.cache.ehcache.EhCacheManager` to manage sessions in EhCache, taking the advantage of it's high performance and disk persistence.
 
-This is a good solution for standalone environment, but cluster and distributed environment is not supported. The Official suggestion is using EhCache with Terracotta. shiro-redisson is an alternative solution based on redis.
+It's a good solution for standalone environment, but cluster and distributed environment is not supported. The Official suggestion is using EhCache with Terracotta. shiro-redisson is an alternative solution based on redis.
 
 Other differences:
-* shiro-redisson provides `com.github.streamone.shiro.session.RedissonSessionDao`, it's independent of Shiro Cache, because of the Cache API isn't suitable for Session.  
+* shiro-redisson provides `com.github.streamone.shiro.session.RedissonSessionDao`, it's designed to be independent of Shiro Cache, because the Cache API isn't suitable for Session on two aspects: performance and consistency.
+> EnterpriseCacheSessionDAO will serialize and save the entire session instance into cache, even you just update only one attribute in it. It's low efficiency and will generate dirty data under high concurrency. RedissonSessionDao serializes attribute of session as minimum unit.
+
+* `org.apache.shiro.session.mgt.SimpleSession` is the default session implementation in Shiro. It customize JDK Serialization by using readObject/writeObject methods, that isn't friendly to other serialization solutions.shiro-redisson provides a new implementation: `com.github.streamone.shiro.session.RedissonSession`, supports not only JDK Serialization but also many other serialization solutions, such as JSON, Avro, Smile, MsgPack, FST and so on. For details, please see [https://github.com/redisson/redisson/wiki/2.-Configuration#codec](https://github.com/redisson/redisson/wiki/2.-Configuration#codec)
