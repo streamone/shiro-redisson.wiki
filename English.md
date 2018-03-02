@@ -5,7 +5,7 @@ Redisson home page: [https://github.com/redisson/redisson](https://github.com/re
 You can configure shiro-redisson either in java code or in spring xml.
 
 # Shiro Cache
-## java code
+## programmatic configuration
 ```java
 // Create a RedissonClient object as a redis client
 Config redissonCfg = new Config();
@@ -104,10 +104,10 @@ securityManager.setCacheManager(cacheManager);
 
 # Shiro Session
 
-## java code
+## programmatic configuration
 
 
 ## spring xml
 
-## it vs Shiro built-in implementation
-Shiro provides built-in session dao: `org.apache.shiro.session.mgt.eis.EnterpriseCacheSessionDAO`, it can be used with any Shiro Cache implementation.
+## shiro-redisson vs Shiro built-in implementation
+Shiro provides built-in session dao: `org.apache.shiro.session.mgt.eis.EnterpriseCacheSessionDAO`, it implements session persistence depends on Shiro Cache. Generally, EnterpriseCacheSessionDAO is used with `org.apache.shiro.cache.ehcache.EhCacheManager` to manage sessions in EhCache, take the advantage of it's high performance and disk persistence.
