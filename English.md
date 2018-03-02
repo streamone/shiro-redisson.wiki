@@ -103,6 +103,10 @@ securityManager.setCacheManager(cacheManager);
 ```
 
 # 2. Shiro Session
+## features
+* serializes attribute of session as minimum unit
+* package redis commands in lua script for high performance (reduce round-trip time)  and supporting transaction
+* support several serialization solutions: JDK Serialization, JSON, Avro, Smile, MsgPack, FST and so on
 
 ## programmatic configuration
 ```java
@@ -163,3 +167,4 @@ Other differences:
 * `org.apache.shiro.session.mgt.SimpleSession` is the default session implementation in Shiro. It customize JDK Serialization by using readObject/writeObject methods, that isn't friendly to other serialization solutions. shiro-redisson provides a new implementation: `com.github.streamone.shiro.session.RedissonSession`, supports not only JDK Serialization but also many other serialization solutions, such as JSON, Avro, Smile, MsgPack, FST and so on. For details, please see [https://github.com/redisson/redisson/wiki/2.-Configuration#codec](https://github.com/redisson/redisson/wiki/2.-Configuration#codec)
 
 * Shiro built-in session managers use scheduled task to clean expired sessions. shiro-redisson use the "Expire" command in redis to reach the same effect. This command sets a timeout on redis key. After the timeout has expired, the key will automatically be deleted.
+
