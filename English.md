@@ -105,7 +105,20 @@ securityManager.setCacheManager(cacheManager);
 # 2. Shiro Session
 
 ## programmatic configuration
+```java
+// Create a RedissonClient object as a redis client
+Config redissonCfg = new Config();
+redissonCfg.useSingleServer().setAddress("redis://127.0.0.1:6379");
+RedissonClient redisson = Redisson.create(redissonCfg);
 
+RedissonSessionDao sessionDao = new RedissonSessionDao();
+sessionDao.setRedisson(redisson);
+RedissonWebSessionManager sessionManager = new RedissonWebSessionManager();
+sessionManager.setSessionDAO(sessionDao);
+sessionManager.setSessionIdCookie(sessionIdCookie);
+sessionManager.setGlobalSessionTimeout(1800000);
+...
+```
 
 ## spring xml
 ```xml
@@ -134,8 +147,6 @@ securityManager.setCacheManager(cacheManager);
         <property name="sessionIdCookie" ref="sessionIdCookie" />
         <property name="globalSessionTimeout" value="1800000" />
     </bean>
-
-    <bean id="lifecycleBeanPostProcessor" class="org.apache.shiro.spring.LifecycleBeanPostProcessor"/>
     ...
 </beans>
 ```
