@@ -108,8 +108,39 @@ securityManager.setCacheManager(cacheManager);
 
 
 ## spring xml
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:redisson="http://redisson.org/schema/redisson"
+       xsi:schemaLocation="
+       http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/context
+       http://www.springframework.org/schema/context/spring-context.xsd
+       http://redisson.org/schema/redisson
+       http://redisson.org/schema/redisson/redisson.xsd
+">
+    <redisson:client id="redisson">
+        <redisson:single-server address="redis://127.0.0.1:6379" />
+    </redisson:client>
 
-## shiro-redisson vs Shiro built-in implementation
+    <bean id="sessionDao" class="com.github.streamone.shiro.session.RedissonSessionDao">
+        <property name="redisson" ref="redisson" />
+    </bean>
+
+    <bean id="sessionManager" class="com.github.streamone.shiro.session.RedissonWebSessionManager">
+        <property name="sessionDAO" ref="sessionDao" />
+        <property name="sessionIdCookie" ref="sessionIdCookie" />
+        <property name="globalSessionTimeout" value="1800000" />
+    </bean>
+
+    <bean id="lifecycleBeanPostProcessor" class="org.apache.shiro.spring.LifecycleBeanPostProcessor"/>
+    ...
+</beans>
+```
+
+## shiro-redisson VS Shiro built-in implementation
 Shiro provides built-in session dao: `org.apache.shiro.session.mgt.eis.EnterpriseCacheSessionDAO`, it implements session persistence depends on Shiro Cache. Generally, EnterpriseCacheSessionDAO is used with `org.apache.shiro.cache.ehcache.EhCacheManager` to manage sessions in EhCache, taking the advantage of it's high performance and disk persistence.
 
 It's a good solution for standalone environment, but cluster and distributed environment is not supported. The Official suggestion is using EhCache with Terracotta. shiro-redisson is an alternative solution based on redis.
