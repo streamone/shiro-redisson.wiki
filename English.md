@@ -110,4 +110,9 @@ securityManager.setCacheManager(cacheManager);
 ## spring xml
 
 ## shiro-redisson vs Shiro built-in implementation
-Shiro provides built-in session dao: `org.apache.shiro.session.mgt.eis.EnterpriseCacheSessionDAO`, it implements session persistence depends on Shiro Cache. Generally, EnterpriseCacheSessionDAO is used with `org.apache.shiro.cache.ehcache.EhCacheManager` to manage sessions in EhCache, take the advantage of it's high performance and disk persistence.
+Shiro provides built-in session dao: `org.apache.shiro.session.mgt.eis.EnterpriseCacheSessionDAO`, it implements session persistence depends on Shiro Cache. Generally, EnterpriseCacheSessionDAO is used with `org.apache.shiro.cache.ehcache.EhCacheManager` to manage sessions in EhCache, taking the advantage of it's high performance and disk persistence.
+
+This is a good solution for standalone environment, but cluster and distributed environment is not supported. The Official suggestion is using EhCache with Terracotta. shiro-redisson is an alternative solution based on redis.
+
+Other differences:
+* shiro-redisson 
