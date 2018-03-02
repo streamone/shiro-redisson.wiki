@@ -4,7 +4,7 @@ Redisson home page: [https://github.com/redisson/redisson](https://github.com/re
 
 You can configure shiro-redisson either in java code or in spring xml.
 
-# Shiro Cache
+# 1. Shiro Cache
 ## programmatic configuration
 ```java
 // Create a RedissonClient object as a redis client
@@ -102,7 +102,7 @@ securityManager.setCacheManager(cacheManager);
 ...
 ```
 
-# Shiro Session
+# 2. Shiro Session
 
 ## programmatic configuration
 
@@ -115,4 +115,4 @@ Shiro provides built-in session dao: `org.apache.shiro.session.mgt.eis.Enterpris
 This is a good solution for standalone environment, but cluster and distributed environment is not supported. The Official suggestion is using EhCache with Terracotta. shiro-redisson is an alternative solution based on redis.
 
 Other differences:
-* shiro-redisson 
+* shiro-redisson provides `com.github.streamone.shiro.session.RedissonSessionDao`, it's independent of Shiro Cache, because of the Cache API isn't suitable for Session.  
