@@ -5,6 +5,11 @@ Redisson home page: [https://github.com/redisson/redisson](https://github.com/re
 You can configure shiro-redisson either in java code or in spring xml.
 
 # 1. Shiro Cache
+## features
+* support cache config according to Spring Cache specification
+* support several serialization solutions: JDK Serialization, JSON, Avro, Smile, MsgPack, FST and so on
+* support common redis servers mode,  including single server, master-salve replication, sentinel, cluster
+
 ## programmatic configuration
 ```java
 // Create a RedissonClient object as a redis client
@@ -102,11 +107,29 @@ securityManager.setCacheManager(cacheManager);
 ...
 ```
 
+## NOTE
+In shiro, `org.apache.shiro.util.SimpleByteSource` is not serializable. 
+
+When using JDK Serialization, if you use `SimpleByteSource` instance to create SimpleAuthenticationInfo by this constructor `org.apache.shiro.authc.SimpleAuthenticationInfo.SimpleAuthenticationInfo(Object principal, Object hashedCredentials, ByteSource credentialsSalt, String realmName)`,  then serializing will be failed
+with ` java.io.NotSerializableException`.
+
+shiro-redisson provide `com.github.streamone.shiro.util.SerializableByteSource` to resolve the problem. 
+
+Just do it like this: 
+
+```java
+new SimpleAuthenticationInfo(user.getAccount(),
+    user.getPassword(),
+    new SerializableByteSource(ByteSource.Util.bytes(Base64.decode(user.getSalt()))),
+    this.getName());
+```
+
 # 2. Shiro Session
 ## features
-* serializes attribute of session as minimum unit
+* serialize attributes of session individually as minimum unit
 * package redis commands in lua script for high performance (reduce round-trip time)  and supporting transaction
 * support several serialization solutions: JDK Serialization, JSON, Avro, Smile, MsgPack, FST and so on
+* support common redis servers mode,  including single server, master-salve replication, sentinel, cluster
 
 ## programmatic configuration
 ```java
