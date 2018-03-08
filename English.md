@@ -7,7 +7,7 @@ You can configure shiro-redisson either in java code or in spring xml.
 # 1. Shiro Cache
 ## features
 * support cache config according to Spring Cache specification
-* support several serialization solutions: JDK Serialization, JSON, Avro, Smile, MsgPack, FST and so on
+* support several serialization solutions: JDK Serialization, JSON, Smile, MsgPack, FST and so on
 * support common redis servers mode,  including single server, master-salve replication, sentinel, cluster
 
 ## programmatic configuration
@@ -19,6 +19,8 @@ RedissonClient redisson = Redisson.create(redissonCfg);
 
 RedissonShiroCacheManager cacheManager = new RedissonShiroCacheManager();
 cacheManager.setRedisson(redisson);
+// Optional, the default codec is JsonJacksonCodec
+cacheManager.setCodec(new JsonJacksonCodec());
 // Cache config is optional
 cacheManager.setConfigLocation("classpath:cache-config.json");
 cacheManager.init();
@@ -45,8 +47,12 @@ Reference Document: [https://github.com/redisson/redisson/wiki/14.-Integration-w
         <redisson:single-server address="redis://127.0.0.1:6379" />
     </redisson:client>
 
+    <bean name="codec" class="org.redisson.codec.JsonJacksonCodec"></bean>
+
     <bean name="cacheManager" class="com.github.streamone.shiro.cache.RedissonShiroCacheManager">
         <property name="redisson" ref="redisson" />
+        <!-- Optional, the default codec is JsonJacksonCodec -->
+        <property name="codec" ref="codec" />
         <!-- Cache config is optional -->
         <property name="configLocation" value="classpath:cache-config.json" />
     </bean>
@@ -128,7 +134,7 @@ new SimpleAuthenticationInfo(user.getAccount(),
 ## features
 * serialize attributes of session individually as minimum unit
 * package redis commands in lua script for high performance (reduce round-trip time)  and supporting transaction
-* support several serialization solutions: JDK Serialization, JSON, Avro, Smile, MsgPack, FST and so on
+* support several serialization solutions: JDK Serialization, JSON, Smile, MsgPack, FST and so on
 * support common redis servers mode,  including single server, master-salve replication, sentinel, cluster
 
 ## programmatic configuration
@@ -140,6 +146,8 @@ RedissonClient redisson = Redisson.create(redissonCfg);
 
 RedissonSessionDao sessionDao = new RedissonSessionDao();
 sessionDao.setRedisson(redisson);
+// Optional, the default codec is JsonJacksonCodec
+sessionDao.setCodec(new JsonJacksonCodec());
 RedissonWebSessionManager sessionManager = new RedissonWebSessionManager();
 sessionManager.setSessionDAO(sessionDao);
 sessionManager.setSessionIdCookie(sessionIdCookie);
@@ -165,8 +173,12 @@ sessionManager.setGlobalSessionTimeout(1800000);
         <redisson:single-server address="redis://127.0.0.1:6379" />
     </redisson:client>
 
+    <bean name="codec" class="org.redisson.codec.SnappyCodec"></bean>
+
     <bean id="sessionDao" class="com.github.streamone.shiro.session.RedissonSessionDao">
         <property name="redisson" ref="redisson" />
+        <!-- Optional, the default codec is JsonJacksonCodec -->
+        <property name="codec" ref="codec" />
     </bean>
 
     <bean id="sessionManager" class="com.github.streamone.shiro.session.RedissonWebSessionManager">
@@ -190,4 +202,10 @@ Other differences:
 * `org.apache.shiro.session.mgt.SimpleSession` is the default session implementation in Shiro. It customize JDK Serialization by using readObject/writeObject methods, that isn't friendly to other serialization solutions. shiro-redisson provides a new implementation: `com.github.streamone.shiro.session.RedissonSession`, supports not only JDK Serialization but also many other serialization solutions, such as JSON, Avro, Smile, MsgPack, FST and so on. For details, please see [https://github.com/redisson/redisson/wiki/2.-Configuration#codec](https://github.com/redisson/redisson/wiki/2.-Configuration#codec)
 
 * Shiro built-in session managers use scheduled task to clean expired sessions. shiro-redisson use the "Expire" command in redis to reach the same effect. This command sets a timeout on redis key. After the timeout has expired, the key will automatically be deleted.
+
+# 3.About Data Serialization
+shiro-redisson takes advantage of redisson for data serialization. So, most of codecs provided by redisson are supported, except for `AvroJacksonCodec`. Avro strongly relies on schemas, thus AvroJacksonCodec must be bound up with specific schema and lose universality. 
+
+For details about codec: [https://github.com/redisson/redisson/wiki/4.-Data-serialization](https://github.com/redisson/redisson/wiki/4.-Data-serialization)
+
 
